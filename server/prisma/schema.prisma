@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String     @id @default(cuid())
+  openId     String?    @unique
+  nickname   String?
+  avatar     String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  journals   Journal[]
+  categories Category[]
+}
+
+/// 记录类型（用户可自定义，可复用历史类型）
+model Category {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  journals  Journal[]
+
+  @@unique([userId, name])
+  @@index([userId, updatedAt])
+}
+
+/// 首页卡片：一条记录本 / 日记集合
+model Journal {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  String?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  coverColor  String    @default("#ff7f6b")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  entries     Entry[]
+
+  @@index([userId, updatedAt])
+  @@index([categoryId])
+}
+
+/// 日历中的单日记录
+model Entry {
+  id        String       @id @default(cuid())
+  journalId String
+  journal   Journal      @relation(fields: [journalId], references: [id], onDelete: Cascade)
+  content   String
+  mood      String?
+  date      DateTime     @db.Date
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  images    EntryImage[]
+
+  @@unique([journalId, date])
+  @@index([journalId, date])
+}
+
+/// 记录图片（每条记录最多 9 张）
+model EntryImage {
+  id        String   @id @default(cuid())
+  entryId   String
+  entry     Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  url       String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([entryId, sortOrder])
+}

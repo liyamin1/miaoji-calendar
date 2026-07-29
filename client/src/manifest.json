@@ -1,0 +1,19 @@
+{
+  "name": "妙记日历",
+  "appid": "wx72479cc207067fd1",
+  "description": "日历形式的日常生活记录工具",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "mp-weixin": {
+    "appid": "wx72479cc207067fd1",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "postcss": true,
+      "minified": true
+    },
+    "usingComponents": true
+  },
+  "vueVersion": "3"
+}
